@@ -1,0 +1,211 @@
+{
+  "status": "completed",
+  "total_queries": 40,
+  "sql_metrics": {
+    "query_count": 15,
+    "first_pass_accuracy_pct": 100.0,
+    "post_self_correction_accuracy_pct": 100.0,
+    "details": [
+      {
+        "id": "SQL-01",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 6,
+        "pred": 6
+      },
+      {
+        "id": "SQL-02",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 180.0,
+        "pred": 180.0
+      },
+      {
+        "id": "SQL-03",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 0,
+        "pred": 0
+      },
+      {
+        "id": "SQL-04",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "order-worker",
+        "pred": "order-worker"
+      },
+      {
+        "id": "SQL-05",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "16.54",
+        "pred": 16.54
+      },
+      {
+        "id": "SQL-06",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "alice.chen",
+        "pred": "alice.chen"
+      },
+      {
+        "id": "SQL-07",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 3,
+        "pred": 3
+      },
+      {
+        "id": "SQL-08",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 12,
+        "pred": 12
+      },
+      {
+        "id": "SQL-09",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 1407,
+        "pred": 1407
+      },
+      {
+        "id": "SQL-10",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 10,
+        "pred": 10
+      },
+      {
+        "id": "SQL-11",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "42.68",
+        "pred": 42.6805
+      },
+      {
+        "id": "SQL-12",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "auth-service",
+        "pred": "auth-service"
+      },
+      {
+        "id": "SQL-13",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 4,
+        "pred": 4
+      },
+      {
+        "id": "SQL-14",
+        "matched": true,
+        "self_corrected": false,
+        "gold": "70.1",
+        "pred": 70.08
+      },
+      {
+        "id": "SQL-15",
+        "matched": true,
+        "self_corrected": false,
+        "gold": 5,
+        "pred": 5
+      }
+    ]
+  },
+  "retrieval_metrics": {
+    "query_count": 15,
+    "dense_only": {
+      "recall_at_5": 80.0,
+      "mrr": 0.8
+    },
+    "fts_only": {
+      "recall_at_5": 46.7,
+      "mrr": 0.8
+    },
+    "hybrid_rrf_rerank_grader": {
+      "recall_at_5": 96.7,
+      "mrr": 0.967,
+      "grader_retries_triggered": 3
+    }
+  },
+  "e2e_metrics": {
+    "query_count": 10,
+    "culprit_identification_accuracy_pct": 100.0,
+    "citation_faithfulness_pct": 100.0,
+    "latency_p50_sec": 16.99,
+    "latency_p95_sec": 79.36,
+    "details": [
+      {
+        "id": "E2E-01",
+        "expected_culprit": "payment-service",
+        "predicted_culprit": "payment-service",
+        "culprit_correct": true,
+        "latency_s": 17.71
+      },
+      {
+        "id": "E2E-02",
+        "expected_culprit": "search-indexer",
+        "predicted_culprit": "search-indexer",
+        "culprit_correct": true,
+        "latency_s": 16.27
+      },
+      {
+        "id": "E2E-03",
+        "expected_culprit": "payment-service",
+        "predicted_culprit": "payment-service",
+        "culprit_correct": true,
+        "latency_s": 14.55
+      },
+      {
+        "id": "E2E-04",
+        "expected_culprit": "auth-service",
+        "predicted_culprit": "auth-service",
+        "culprit_correct": true,
+        "latency_s": 32.82
+      },
+      {
+        "id": "E2E-05",
+        "expected_culprit": "payment-service",
+        "predicted_culprit": "payment-service",
+        "culprit_correct": true,
+        "latency_s": 33.64
+      },
+      {
+        "id": "E2E-06",
+        "expected_culprit": "notification-gateway",
+        "predicted_culprit": "notification-gateway",
+        "culprit_correct": true,
+        "latency_s": 31.63
+      },
+      {
+        "id": "E2E-07",
+        "expected_culprit": "auth-service",
+        "predicted_culprit": "auth-service",
+        "culprit_correct": true,
+        "latency_s": 79.36
+      },
+      {
+        "id": "E2E-08",
+        "expected_culprit": "checkout-api",
+        "predicted_culprit": "checkout-api",
+        "culprit_correct": true,
+        "latency_s": 11.23
+      },
+      {
+        "id": "E2E-09",
+        "expected_culprit": "payment-service",
+        "predicted_culprit": "payment-service",
+        "culprit_correct": true,
+        "latency_s": 13.86
+      },
+      {
+        "id": "E2E-10",
+        "expected_culprit": "order-worker",
+        "predicted_culprit": "order-worker",
+        "culprit_correct": true,
+        "latency_s": 11.29
+      }
+    ]
+  }
+}

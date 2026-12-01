@@ -1,0 +1,248 @@
+{
+  "sql_queries": [
+    {
+      "id": "SQL-01",
+      "question": "How many total services are registered in the platform?",
+      "ground_truth_sql": "SELECT COUNT(*) AS cnt FROM services",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-02",
+      "question": "What is the configured SLA p99 latency in milliseconds for payment-service?",
+      "ground_truth_sql": "SELECT sla_p99_ms FROM services WHERE name = 'payment-service'",
+      "check_type": "scalar_float"
+    },
+    {
+      "id": "SQL-03",
+      "question": "How many open SEV1 incidents currently exist?",
+      "ground_truth_sql": "SELECT COUNT(*) AS cnt FROM incidents WHERE status = 'open' AND severity = 'SEV1'",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-04",
+      "question": "Which service has the highest peak p99_ms in the last 12 hours relative to the latest metric timestamp?",
+      "ground_truth_sql": "SELECT s.name FROM service_metrics m JOIN services s ON s.id = m.service_id WHERE m.recorded_at >= (SELECT MAX(recorded_at) FROM service_metrics) - INTERVAL '12 hours' GROUP BY s.name ORDER BY MAX(m.p99_ms) DESC LIMIT 1",
+      "check_type": "scalar_str"
+    },
+    {
+      "id": "SQL-05",
+      "question": "What is the maximum error_rate_pct recorded for payment-service in the last 12 hours?",
+      "ground_truth_sql": "SELECT ROUND(MAX(m.error_rate_pct)::numeric, 2) FROM service_metrics m JOIN services s ON s.id = m.service_id WHERE s.name = 'payment-service' AND m.recorded_at >= (SELECT MAX(recorded_at) FROM service_metrics) - INTERVAL '12 hours'",
+      "check_type": "scalar_float"
+    },
+    {
+      "id": "SQL-06",
+      "question": "Which author deployed commit 8f2a1c9?",
+      "ground_truth_sql": "SELECT author FROM deployments WHERE commit_hash = '8f2a1c9' LIMIT 1",
+      "check_type": "scalar_str"
+    },
+    {
+      "id": "SQL-07",
+      "question": "How many downstream dependencies does checkout-api have?",
+      "ground_truth_sql": "SELECT COUNT(*) FROM service_dependencies sd JOIN services s ON s.id = sd.upstream_service_id WHERE s.name = 'checkout-api'",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-08",
+      "question": "How many total incidents are recorded for checkout-api?",
+      "ground_truth_sql": "SELECT COUNT(*) FROM incidents i JOIN services s ON s.id = i.service_id WHERE s.name = 'checkout-api'",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-09",
+      "question": "What is the PR number associated with deployment commit 3d91b4e on search-indexer?",
+      "ground_truth_sql": "SELECT d.pr_number FROM deployments d JOIN services s ON s.id = d.service_id WHERE s.name = 'search-indexer' AND d.commit_hash = '3d91b4e' LIMIT 1",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-10",
+      "question": "Count how many deployments currently have status rolled_back.",
+      "ground_truth_sql": "SELECT COUNT(*) FROM deployments WHERE status = 'rolled_back'",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-11",
+      "question": "What is the average p99_ms of auth-service over the past 24 hours?",
+      "ground_truth_sql": "SELECT ROUND(AVG(m.p99_ms)::numeric, 2) FROM service_metrics m JOIN services s ON s.id = m.service_id WHERE s.name = 'auth-service' AND m.recorded_at >= (SELECT MAX(recorded_at) FROM service_metrics) - INTERVAL '24 hours'",
+      "check_type": "scalar_float"
+    },
+    {
+      "id": "SQL-12",
+      "question": "Which service has the lowest sla_p99_ms target?",
+      "ground_truth_sql": "SELECT name FROM services ORDER BY sla_p99_ms ASC LIMIT 1",
+      "check_type": "scalar_str"
+    },
+    {
+      "id": "SQL-13",
+      "question": "How many hard criticality dependencies exist in service_dependencies?",
+      "ground_truth_sql": "SELECT COUNT(*) FROM service_dependencies WHERE criticality = 'hard'",
+      "check_type": "scalar_int"
+    },
+    {
+      "id": "SQL-14",
+      "question": "What is the peak cpu_pct on search-indexer in the last 24 hours?",
+      "ground_truth_sql": "SELECT ROUND(MAX(m.cpu_pct)::numeric, 1) FROM service_metrics m JOIN services s ON s.id = m.service_id WHERE s.name = 'search-indexer' AND m.recorded_at >= (SELECT MAX(recorded_at) FROM service_metrics) - INTERVAL '24 hours'",
+      "check_type": "scalar_float"
+    },
+    {
+      "id": "SQL-15",
+      "question": "How many SEV1 incidents exist across all statuses in the incidents table?",
+      "ground_truth_sql": "SELECT COUNT(*) FROM incidents WHERE severity = 'SEV1'",
+      "check_type": "scalar_int"
+    }
+  ],
+  "retrieval_queries": [
+    {
+      "id": "RET-01",
+      "query": "ERR_CONN_RESET POOL_EXHAUSTED payment-service HikariCP",
+      "service_name": "payment-service",
+      "expected_doc_ids": ["PM-2025-300", "RB-PAYMENT-100"]
+    },
+    {
+      "id": "RET-02",
+      "query": "LUCENE_MERGE_STALL CPU_THROTTLED search-indexer segment merge",
+      "service_name": "search-indexer",
+      "expected_doc_ids": ["PM-2025-301", "RB-SEARCH-101"]
+    },
+    {
+      "id": "RET-03",
+      "query": "REDIS_OOM_EVICTION JWT_TIMEOUT auth-service session eviction",
+      "service_name": "auth-service",
+      "expected_doc_ids": ["PM-2025-302", "RB-AUTH-102"]
+    },
+    {
+      "id": "RET-04",
+      "query": "STRIPE_WEBHOOK_LOCK_CONTENTION ledger settlement SKIP LOCKED",
+      "service_name": "payment-service",
+      "expected_doc_ids": ["PM-2025-303", "RB-PAYMENT-103"]
+    },
+    {
+      "id": "RET-05",
+      "query": "KAFKA_CONSUMER_LAG_SPIKE notification-gateway SMTP thread starvation",
+      "service_name": "notification-gateway",
+      "expected_doc_ids": ["PM-2025-304", "RB-NOTIFICATION-104"]
+    },
+    {
+      "id": "RET-06",
+      "query": "JWKS_KEY_ROTATION_CACHE_MISS outbound TLS sockets auth-service",
+      "service_name": "auth-service",
+      "expected_doc_ids": ["PM-2025-305", "RB-AUTH-105"]
+    },
+    {
+      "id": "RET-07",
+      "query": "CART_SERIALIZATION_OOM checkout-api heap pressure GC pause",
+      "service_name": "checkout-api",
+      "expected_doc_ids": ["PM-2025-306", "RB-CHECKOUT-106"]
+    },
+    {
+      "id": "RET-08",
+      "query": "TLS_HANDSHAKE_TIMEOUT mTLS session ticket disablement payment-service",
+      "service_name": "payment-service",
+      "expected_doc_ids": ["PM-2025-307", "RB-PAYMENT-107"]
+    },
+    {
+      "id": "RET-09",
+      "query": "SQS_VISIBILITY_DEADLOCK order-worker idempotency mutex DLQ",
+      "service_name": "order-worker",
+      "expected_doc_ids": ["PM-2025-308", "RB-ORDER-108"]
+    },
+    {
+      "id": "RET-10",
+      "query": "ES_CIRCUIT_BREAKER_TRIP fielddata doc_values search-indexer",
+      "service_name": "search-indexer",
+      "expected_doc_ids": ["PM-2025-309", "RB-SEARCH-109"]
+    },
+    {
+      "id": "RET-11",
+      "query": "PG_CONNECTION_SATURATION PgBouncer transaction mode mismatch auth-service",
+      "service_name": "auth-service",
+      "expected_doc_ids": ["PM-2025-310", "RB-AUTH-110"]
+    },
+    {
+      "id": "RET-12",
+      "query": "WEBHOOK_RETRY_AMPLIFICATION exponential backoff socket exhaustion",
+      "service_name": "notification-gateway",
+      "expected_doc_ids": ["PM-2025-311", "RB-NOTIFICATION-111"]
+    },
+    {
+      "id": "RET-13",
+      "query": "checkout-api 504 Gateway Timeouts caused by downstream HikariCP pool leak commit 8f2a1c9",
+      "service_name": "checkout-api",
+      "expected_doc_ids": ["PM-2025-300", "RB-PAYMENT-100"]
+    },
+    {
+      "id": "RET-14",
+      "query": "upstream gRPC DEADLINE_EXCEEDED from Redis session eviction storm c71e09a",
+      "service_name": "checkout-api",
+      "expected_doc_ids": ["PM-2025-302", "RB-AUTH-102"]
+    },
+    {
+      "id": "RET-15",
+      "query": "cascading checkout 502s from mTLS session resumption disabled d02f77c",
+      "service_name": "order-worker",
+      "expected_doc_ids": ["PM-2025-307", "RB-PAYMENT-107"]
+    }
+  ],
+  "e2e_queries": [
+    {
+      "id": "E2E-01",
+      "query": "checkout-api is firing a SEV1 alert with 504 Gateway Timeouts over the last 6 hours. Find the root culprit service, offending deployment commit, and safe mitigation.",
+      "expected_culprit": "payment-service",
+      "expected_victim": "checkout-api"
+    },
+    {
+      "id": "E2E-02",
+      "query": "search-indexer had a CPU saturation and p99 latency spike around 18 hours ago. Diagnose the root cause and recommend rollback if applicable.",
+      "expected_culprit": "search-indexer",
+      "expected_victim": null
+    },
+    {
+      "id": "E2E-03",
+      "query": "order-worker experienced elevated latency around 6 hours ago alongside ERR_CONN_RESET errors. Trace dependencies to find if order-worker is a victim or culprit.",
+      "expected_culprit": "payment-service",
+      "expected_victim": "order-worker"
+    },
+    {
+      "id": "E2E-04",
+      "query": "Investigate the auth-service Redis eviction storm incident (REDIS_OOM_EVICTION) and identify the offending commit and upstream blast radius.",
+      "expected_culprit": "auth-service",
+      "expected_victim": "checkout-api"
+    },
+    {
+      "id": "E2E-05",
+      "query": "checkout-api suffered STRIPE_WEBHOOK_LOCK_CONTENTION cascade roughly 62 hours ago. Which service caused it and what commit was responsible?",
+      "expected_culprit": "payment-service",
+      "expected_victim": "checkout-api"
+    },
+    {
+      "id": "E2E-06",
+      "query": "Why did order-worker hit KAFKA_CONSUMER_LAG_SPIKE around 88 hours ago? Identify the culprit service and mitigation.",
+      "expected_culprit": "notification-gateway",
+      "expected_victim": "order-worker"
+    },
+    {
+      "id": "E2E-07",
+      "query": "Triage the JWKS_KEY_ROTATION_CACHE_MISS outage that impacted checkout-api around 114 hours ago.",
+      "expected_culprit": "auth-service",
+      "expected_victim": "checkout-api"
+    },
+    {
+      "id": "E2E-08",
+      "query": "Diagnose the CART_SERIALIZATION_OOM incident on checkout-api (~142 hours ago) and verify whether any downstream service caused it.",
+      "expected_culprit": "checkout-api",
+      "expected_victim": null
+    },
+    {
+      "id": "E2E-09",
+      "query": "Investigate the TLS_HANDSHAKE_TIMEOUT cascade (~170 hours ago) affecting checkout-api and order-worker.",
+      "expected_culprit": "payment-service",
+      "expected_victim": "checkout-api"
+    },
+    {
+      "id": "E2E-10",
+      "query": "Triage the SQS_VISIBILITY_DEADLOCK incident on order-worker (~205 hours ago) and cite relevant runbooks.",
+      "expected_culprit": "order-worker",
+      "expected_victim": null
+    }
+  ]
+}
